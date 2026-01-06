@@ -1,0 +1,204 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f4f4;
+    padding: 20px;
+}
+
+.contenedor {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Cabecera simple con borde inferior */
+.cabecera {
+    margin-bottom: 20px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 10px;
+    text-align: center;
+}
+
+/* Secciones como tarjetas blancas basicas */
+.tarjeta {
+    background: white;
+    padding: 20px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+    border-radius: 15px;
+}
+
+/* Botones sencillos de alto contraste */
+.boton {
+    padding: 8px 15px;
+    border: 1px solid #333;
+    background: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    color: #333;
+    display: inline-block;
+    margin-bottom: 5px;
+}
+
+.boton:hover {
+    background: #333;
+    color: #fff;
+}
+
+.boton-principal {
+    background: #333;
+    color: #fff;
+}
+
+.boton-borde {
+    border-color: #999;
+}
+
+/* Formularios verticales claros */
+.grupo-formulario {
+    margin-bottom: 15px;
+}
+
+.grupo-formulario label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.grupo-formulario input,
+.grupo-formulario select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+}
+
+/* Tablas clasicas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #eee;
+}
+
+/* Etiquetas y Alertas */
+.etiqueta {
+    background: #eee;
+    padding: 3px 7px;
+    border: 1px solid #aaa;
+    font-size: 12px;
+}
+
+.alerta {
+    padding: 10px;
+    background: #fff3f3;
+    color: #a00;
+    border: 1px solid #a00;
+    margin-bottom: 15px;
+}
+
+/* Estadisticas */
+.estadisticas {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.tarjeta-estadistica {
+    flex: 1;
+    background: #fff;
+    padding: 15px;
+    border: 1px solid #ccc;
+    text-align: center;
+    border-radius: 15px;
+}
+
+.tarjeta-estadistica h3 {
+    font-size: 24px;
+}
+
+/* Variables CSS */
+:root {
+    --primario: #333;
+    --texto-claro: #666;
+    --secundario: #888;
+}
+
+/* Alerta de exito */
+.alerta-exito {
+    background: #e6fffa;
+    color: #2c7a7b;
+    border-color: #81e6d9;
+}
+
+/* Contenedor de acciones de tarjeta */
+.tarjeta-acciones {
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+}
+
+/* Columna de acciones en tabla */
+.th-acciones,
+.td-acciones {
+    padding-left: 20px;
+}
+
+/* Nombre del cliente */
+.nombre-cliente {
+    font-weight: 600;
+    color: var(--primario);
+}
+
+/* ID del cliente */
+.id-cliente {
+    font-size: 0.75rem;
+    color: var(--texto-claro);
+}
+
+/* Email del cliente */
+.email-cliente {
+    color: var(--texto-claro);
+}
+
+/* Boton de eliminar */
+.boton-eliminar {
+    color: #e74c3c;
+    border-color: #fadbd8;
+}
+
+/* Boton pequeno */
+.boton-pequeno {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+/* Grid de formulario */
+.formulario-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+/* Acciones de formulario */
+.formulario-acciones {
+    margin-top: 2rem;
+}
+
+/* Tipo de habitacion */
+.tipo-habitacion {
+    font-size: 0.75rem;
+    color: var(--secundario);
+}
