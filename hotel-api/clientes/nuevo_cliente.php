@@ -2,12 +2,22 @@
 require_once '../conexion.php';
 $conexion = obtenerConexion();
 
-/*Si el metodo es POST insertamos el cliente en la tabla clientes*/ 
+/*Si el metodo es POST insertamos el cliente en la tabla clientes*/
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $stmt = $conexion->prepare("INSERT INTO clientes (nombre, email) VALUES (:nom, :ema)");
-    $stmt->execute(['nom' => $_POST['nom'], 'ema' => $_POST['ema']]);
-    header('Location: lista_clientes.php');
-    exit();
+    try {
+        $stmt = $conexion->prepare("INSERT INTO clientes (nombre, email) VALUES (:nom, :ema)");
+        $stmt->execute(['nom' => $_POST['nom'], 'ema' => $_POST['ema']]);
+        header('Location: lista_clientes.php?mensaje=Cliente registrado con éxito');
+        exit();
+    } catch (PDOException $e) {
+        // Error 23000 es violación de integridad (duplicado)
+        if ($e->getCode() == 23000) {
+            header('Location: lista_clientes.php?error=El correo electrónico ya está registrado');
+        } else {
+            header('Location: lista_clientes.php?error=Error al registrar cliente: ' . $e->getMessage());
+        }
+        exit();
+    }
 }
 ?>
 <!DOCTYPE html>

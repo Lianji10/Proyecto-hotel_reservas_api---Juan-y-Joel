@@ -1,23 +1,28 @@
 <?php
+// URL de la API (ajustar si es necesario)
+$url_api = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]" . dirname($_SERVER['PHP_SELF']) . "/mi_api.php";
+// Codificamos los espacios en la URL para evitar el error 400 Bad Request
+$url_api = str_replace(' ', '%20', $url_api);
 
-require_once 'conexion.php';
-$conexion = obtenerConexion();
-
-// Consulta para obtener todas las reservas con sus detalles
-$sql = "SELECT r.*, c.nombre AS cliente, h.numero AS habitacion, th.nombre AS tipo 
-        FROM reservas r 
-        JOIN clientes c ON r.id_cliente = c.id 
-        JOIN habitaciones h ON r.id_habitacion = h.id 
-        JOIN tipos_habitacion th ON h.id_tipo_habitacion = th.id 
-        ORDER BY r.creado_en DESC";
-$reservas = $conexion->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+// Obtenemos las reservas a través de la API
+$json_reservas = @file_get_contents($url_api);
+if ($json_reservas === false) {
+    $error_api = "No se pudo conectar con la API.";
+    $reservas = [];
+} else {
+    $reservas = json_decode($json_reservas, true);
+    if (!is_array($reservas)) {
+        $error_api = "La API no devolvió datos válidos.";
+        $reservas = [];
+    }
+}
 
 // Estadísticas rápidas
 $total = count($reservas);
 $hoy = date('Y-m-d');
 
-// Contamos las reservas que estan por venir
-$proximas = count(array_filter($reservas, fn($res) => $res['fecha_entrada'] >= $hoy));
+// Contamos las reservas que están por venir
+$proximas = count(array_filter($reservas, fn($res) => isset($res['fecha_entrada']) && $res['fecha_entrada'] >= $hoy));
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -34,6 +39,12 @@ $proximas = count(array_filter($reservas, fn($res) => $res['fecha_entrada'] >= $
             <h1>Mil y una Noches</h1>
             <p>Juan y Joel</p>
         </div>
+
+        <?php if (isset($error_api)): ?>
+            <div class="alerta">
+                <?= htmlspecialchars($error_api) ?>
+            </div>
+        <?php endif; ?>
 
         <?php if (isset($_GET['mensaje'])): ?>
             <div class="alerta alerta-exito">

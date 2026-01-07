@@ -2,13 +2,42 @@
 require_once '../conexion.php';
 $conexion = obtenerConexion();
 
-/* Si el metodo es POST insertamos la reserva */
+/* Si el metodo es POST insertamos la reserva via API */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    /* Preparamos la consulta donde insertamos la reserva */
-    $stmt = $conexion->prepare("INSERT INTO reservas (id_cliente, id_habitacion, fecha_entrada, fecha_salida, estado) VALUES (:cli, :hab, :ent, :sal, 'pendiente')");
-    $stmt->execute(['cli' => $_POST['cli'], 'hab' => $_POST['hab'], 'ent' => $_POST['ent'], 'sal' => $_POST['sal']]);
-    /* Redirigimos a la pagina principal */
-    header('Location: ../index.php');
+    // URL de la API
+    $url_api = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]" . dirname(dirname($_SERVER['PHP_SELF'])) . "/mi_api.php";
+    $url_api = str_replace(' ', '%20', $url_api);
+
+    // Datos para la API
+    $datos = [
+        'id_cliente' => $_POST['cli'],
+        'id_habitacion' => $_POST['hab'],
+        'fecha_entrada' => $_POST['ent'],
+        'fecha_salida' => $_POST['sal']
+    ];
+
+    // Llamada cURL a la API con Autenticación Básica
+    $ch = curl_init($url_api);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($datos));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_USERPWD, "usuario:password"); // Credenciales según mi_api.php logic
+
+    $respuesta = curl_exec($ch);
+    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $res_data = json_decode($respuesta, true);
+
+    if ($http_code === 201) {
+        /* Redirigimos con éxito */
+        header('Location: ../index.php?mensaje=Reserva creada correctamente');
+    } else {
+        /* Redirigimos con error */
+        $msg = isset($res_data['error']) ? $res_data['error'] : 'Error desconocido al crear reserva';
+        header('Location: ../index.php?error=' . urlencode($msg));
+    }
     exit();
 }
 

@@ -1,28 +1,39 @@
 <?php
-
-require_once '../conexion.php';
-$conexion = obtenerConexion();
+// URL de la API
+$url_api = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]" . dirname(dirname($_SERVER['PHP_SELF'])) . "/mi_api.php";
+$url_api = str_replace(' ', '%20', $url_api);
 
 /* Recogemos el id de la reserva */
 $id = $_GET['id'];
 
-/* Preparamos la consulta */
-$resv = $conexion->prepare("SELECT * FROM reservas WHERE id = :id");
-$resv->execute(['id' => $id]);
+/* Obtenemos los datos de la reserva vía API (GET con id) */
+$json_resv = file_get_contents($url_api . "?id=" . $id);
+$r = json_decode($json_resv, true);
 
-/* Recogemos el resultado */
-$r = $resv->fetch(PDO::FETCH_ASSOC);
-
-/* Si no existe la reserva redirigimos a la pagina principal */
-if (!$r) {
+/* Si no existe la reserva o hay error redirigimos */
+if (!$r || isset($r['error'])) {
     header('Location: ../index.php?error=Reserva no encontrada');
     exit();
 }
 
-/* Si el metodo es POST actualizamos la reserva */
+/* Si el metodo es POST actualizamos la reserva vía API (PUT) */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $stmt = $conexion->prepare("UPDATE reservas SET fecha_entrada=:ent, fecha_salida=:sal, estado=:est WHERE id=:id");
-    $stmt->execute(['ent' => $_POST['ent'], 'sal' => $_POST['sal'], 'est' => $_POST['est'], 'id' => $id]);
+    $datos = [
+        'id' => $id,
+        'estado' => $_POST['est']
+        // Nota: mi_api.php actual solo permite actualizar el estado en el caso 'PUT'
+    ];
+
+    $ch = curl_init($url_api);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "PUT");
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($datos));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_USERPWD, "usuario:password");
+
+    $respuesta = curl_exec($ch);
+    curl_close($ch);
+
     header('Location: ../index.php?mensaje=Reserva actualizada');
     exit();
 }
